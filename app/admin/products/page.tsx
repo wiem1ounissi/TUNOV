@@ -370,7 +370,7 @@ export default function ProductsPage() {
   return (
     <main className="wrap" style={{ paddingTop: 40, paddingBottom: 80 }}>
       <header className="nav">
-        <a className="logo" href="/admin">THE UNKNOWN / ADMIN</a>
+        <a className="logo" href="/admin">TUNOVA / ADMIN</a>
         <a href="/admin">← CONTROL ROOM</a>
       </header>
 

@@ -1,11 +1,23 @@
+
 import type { Metadata } from "next";
 import "./globals.css";
+import SiteAudio from "./components/SiteAudio";
 
 export const metadata: Metadata = {
-  title: "THE UNKNOWN — Streetwear",
-  description: "Independent streetwear. Move unknown.",
+  title: "TUNOVA — Streetwear",
+  description: "TUNOVA. Define your own style.",
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en"><body>{children}</body></html>;
+export default function RootLayout({
+  children,
+}: Readonly<{ children: React.ReactNode }>) {
+  return (
+    <html lang="en">
+      <body>
+        {children}
+        <SiteAudio />
+      </body>
+    </html>
+  );
 }
+

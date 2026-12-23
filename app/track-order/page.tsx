@@ -37,19 +37,28 @@ export default function TrackOrderPage() {
     setError('')
     setOrder(null)
 
-    const { data, error } = await supabase.rpc('track_my_order', {
-      p_order_id: orderId.trim(),
-      p_phone: phone.trim(),
-    })
+    try {
+      const { data, error: trackingError } = await supabase.rpc(
+        'track_my_order',
+        {
+          p_order_id: orderId.trim(),
+          p_phone: phone.trim(),
+        }
+      )
 
-    setLoading(false)
+      if (trackingError || !data) {
+        setError(
+          'ORDER NOT FOUND. CHECK YOUR ORDER REFERENCE AND PHONE NUMBER.'
+        )
+        return
+      }
 
-    if (error || !data) {
-      setError('ORDER NOT FOUND. CHECK YOUR ORDER REFERENCE AND PHONE NUMBER.')
-      return
+      setOrder(data as Order)
+    } catch {
+      setError('UNABLE TO TRACK YOUR ORDER. PLEASE TRY AGAIN.')
+    } finally {
+      setLoading(false)
     }
-
-    setOrder(data as Order)
   }
 
   const currentStep = order
@@ -61,12 +70,13 @@ export default function TrackOrderPage() {
       <style jsx>{`
         .tracking-page {
           min-height: 100vh;
-          background: #030303;
-          color: white;
-          padding: 0 6%;
+          padding: 25px 6% 40px;
+          background: #080707;
+          color: #F3ECE2;
           position: relative;
           overflow: hidden;
           isolation: isolate;
+          font-family: 'DM Sans', sans-serif;
         }
 
         .tracking-page::before {
@@ -76,109 +86,134 @@ export default function TrackOrderPage() {
           z-index: -1;
           pointer-events: none;
           background:
-            radial-gradient(ellipse at 20% 20%, rgba(255,255,255,.09), transparent 35%),
-            radial-gradient(ellipse at 80% 60%, rgba(180,180,180,.07), transparent 30%),
-            radial-gradient(ellipse at 50% 100%, rgba(255,255,255,.05), transparent 35%);
-          filter: blur(45px);
-          animation: galaxy 18s ease-in-out infinite alternate;
+            radial-gradient(ellipse at 20% 20%, #650D1B55, transparent 35%),
+            radial-gradient(ellipse at 80% 60%, #C6B7A21A, transparent 30%),
+            radial-gradient(ellipse at 50% 100%, #35081070, transparent 35%);
+          filter: blur(65px);
+          animation: atmosphere 18s ease-in-out infinite alternate;
         }
 
-        @keyframes galaxy {
+        @keyframes atmosphere {
           from { transform: translate3d(-2%, -1%, 0) scale(1); }
           to { transform: translate3d(2%, 2%, 0) scale(1.1); }
         }
 
         .topbar {
-          height: 85px;
+          max-width: 1250px;
+          height: 75px;
+          margin: auto;
           display: flex;
           align-items: center;
           justify-content: space-between;
-          border-bottom: 1px solid #292929;
+          border-bottom: 1px solid #302326;
+          position: relative;
+          z-index: 1;
         }
 
         .brand {
-          font-family: Anton, sans-serif;
-          font-size: 23px;
-          letter-spacing: 2px;
-          color: white;
+          font-family: 'Cormorant Garamond', serif;
+          font-size: 32px;
+          font-weight: 700;
+          letter-spacing: 6px;
+          color: #F3ECE2;
           text-decoration: none;
         }
 
+        .brand span { color: #861429; }
+
         .back-link {
-          color: #999;
-          font-size: 10px;
+          color: #C6B7A2;
+          font-size: 9px;
+          font-weight: 600;
           letter-spacing: 2px;
           text-decoration: none;
           transition: .3s;
         }
 
-        .back-link:hover {
-          color: white;
-        }
+        .back-link:hover { color: #F3ECE2; }
 
         .heading {
           text-align: center;
-          padding: 100px 15px 65px;
+          padding: 90px 15px 60px;
+          position: relative;
         }
 
         .eyebrow {
-          font-size: 10px;
-          letter-spacing: 7px;
-          color: #999;
+          font-size: 9px;
+          font-weight: 700;
+          letter-spacing: 6px;
+          color: #C6B7A2;
           margin-bottom: 22px;
         }
 
         .main-title {
-          font-family: Anton, sans-serif;
-          font-size: clamp(48px, 9vw, 105px);
-          line-height: 1;
-          letter-spacing: 2px;
+          font-family: 'Cormorant Garamond', serif;
+          font-size: clamp(55px, 9vw, 110px);
+          font-weight: 600;
+          line-height: .95;
+          letter-spacing: -2px;
           margin: 0;
         }
 
+        .main-title span { color: #861429; }
+
         .title-line {
           width: 55px;
-          height: 1px;
-          background: white;
+          height: 2px;
+          background: #861429;
           margin: 28px auto;
         }
 
         .subtitle {
-          font-size: 11px;
-          color: #888;
-          letter-spacing: 2px;
+          font-size: 10px;
+          color: #A49A94;
+          letter-spacing: 3px;
         }
 
         .form-container {
           max-width: 550px;
           margin: 0 auto;
           padding: 35px;
-          border: 1px solid #333;
-          background: rgba(12,12,12,.75);
-          backdrop-filter: blur(12px);
+          border: 1px solid #493037;
+          background: linear-gradient(145deg, #171112, #0D0A0B);
+          box-shadow: 0 25px 70px #00000055;
+          position: relative;
+        }
+
+        .form-container::before,
+        .result::before {
+          content: "";
+          position: absolute;
+          top: 0;
+          left: 0;
+          width: 55px;
+          height: 2px;
+          background: #861429;
         }
 
         .form-heading {
-          font-family: Anton, sans-serif;
-          font-size: 25px;
+          font-family: 'Cormorant Garamond', serif;
+          font-size: 34px;
+          font-weight: 600;
           letter-spacing: 1px;
           margin: 0 0 8px;
         }
 
         .form-description {
-          color: #777;
-          font-size: 11px;
+          color: #A49A94;
+          font-size: 10px;
+          letter-spacing: 1px;
           margin-bottom: 30px;
+          line-height: 1.8;
         }
 
-        .field {
-          margin-bottom: 23px;
-        }
+        .field { margin-bottom: 23px; }
 
         .field label {
           display: block;
-          color: #999;
-          font-size: 10px;
+          color: #C6B7A2;
+          font-size: 9px;
+          font-weight: 700;
           letter-spacing: 3px;
           margin-bottom: 12px;
         }
@@ -186,39 +221,43 @@ export default function TrackOrderPage() {
         .field input {
           width: 100%;
           box-sizing: border-box;
-          background: #080808;
-          border: 1px solid #383838;
+          background: #080707;
+          border: 1px solid #493037;
           padding: 17px;
-          color: white;
+          color: #F3ECE2;
           outline: none;
-          font-size: 13px;
+          font-family: 'DM Sans', sans-serif;
+          font-size: 12px;
           transition: .3s;
         }
 
         .field input:focus {
-          border-color: white;
+          border-color: #861429;
+          box-shadow: 0 0 0 2px #650D1B25;
         }
 
-        .field input::placeholder {
-          color: #555;
-        }
+        .field input::placeholder { color: #77716A; }
 
         .track-button {
           width: 100%;
           padding: 19px;
-          background: white;
-          color: black;
-          border: 1px solid white;
-          font-size: 11px;
-          font-weight: bold;
+          background: #650D1B;
+          color: #F3ECE2;
+          border: 1px solid #650D1B;
+          font-family: 'DM Sans', sans-serif;
+          font-size: 10px;
+          font-weight: 700;
           letter-spacing: 3px;
           cursor: pointer;
           transition: .3s;
         }
 
-        .track-button:hover {
-          background: transparent;
-          color: white;
+        .track-button:hover:not(:disabled) {
+          background: #861429;
+          border-color: #861429;
+          transform: translateY(-3px);
+          letter-spacing: 4px;
+          box-shadow: 0 10px 30px #650D1B55;
         }
 
         .track-button:disabled {
@@ -227,18 +266,30 @@ export default function TrackOrderPage() {
         }
 
         .error {
-          color: #ff7777;
-          font-size: 11px;
+          color: #FF8997;
+          font-size: 10px;
           line-height: 1.7;
           margin-bottom: 20px;
+          padding: 13px;
+          background: #35081055;
+          border: 1px solid #861429;
+          overflow-wrap: anywhere;
         }
 
         .result {
           max-width: 850px;
-          margin: 65px auto 0;
-          border: 1px solid #333;
-          background: rgba(10,10,10,.8);
+          margin: 55px auto 0;
+          border: 1px solid #493037;
+          background: linear-gradient(145deg, #171112, #0D0A0B);
           padding: 35px;
+          animation: reveal .6s ease both;
+          position: relative;
+          box-shadow: 0 25px 70px #00000055;
+        }
+
+        @keyframes reveal {
+          from { opacity: 0; transform: translateY(20px); }
+          to { opacity: 1; transform: translateY(0); }
         }
 
         .result-top {
@@ -247,40 +298,46 @@ export default function TrackOrderPage() {
           align-items: flex-start;
           gap: 20px;
           flex-wrap: wrap;
-          border-bottom: 1px solid #333;
+          border-bottom: 1px solid #493037;
           padding-bottom: 25px;
         }
 
         .result-label {
-          color: #888;
-          font-size: 10px;
+          color: #A52A40;
+          font-size: 9px;
+          font-weight: 700;
           letter-spacing: 3px;
         }
 
         .order-reference {
           font-size: 11px;
-          color: #aaa;
+          color: #C6B7A2;
           margin-top: 12px;
           overflow-wrap: anywhere;
         }
 
         .status {
-          font-family: Anton, sans-serif;
-          font-size: 30px;
+          font-family: 'Cormorant Garamond', serif;
+          font-size: 38px;
+          font-weight: 600;
           text-transform: uppercase;
           letter-spacing: 2px;
           margin-top: 12px;
+          color: #F3ECE2;
         }
 
         .payment {
-          color: #888;
-          font-size: 11px;
+          color: #A49A94;
+          font-size: 10px;
           margin-top: 8px;
+          letter-spacing: 1px;
         }
 
-        .timeline-title {
-          font-family: Anton, sans-serif;
-          font-size: 23px;
+        .timeline-title,
+        .items-title {
+          font-family: 'Cormorant Garamond', serif;
+          font-size: 32px;
+          font-weight: 600;
           letter-spacing: 1px;
           margin: 35px 0 25px;
         }
@@ -288,22 +345,23 @@ export default function TrackOrderPage() {
         .timeline {
           display: grid;
           grid-template-columns: repeat(4, 1fr);
-          gap: 10px;
+          gap: 12px;
         }
 
         .timeline-step {
           position: relative;
-          border-top: 2px solid #444;
+          border-top: 2px solid #403737;
           padding-top: 18px;
-          color: #666;
-          font-size: 10px;
+          color: #77716A;
+          font-size: 9px;
           letter-spacing: 1px;
           text-transform: uppercase;
+          transition: .3s;
         }
 
         .timeline-step.active {
-          border-color: white;
-          color: white;
+          border-color: #861429;
+          color: #F3ECE2;
         }
 
         .timeline-step::before {
@@ -312,20 +370,14 @@ export default function TrackOrderPage() {
           width: 8px;
           height: 8px;
           border-radius: 50%;
-          background: #444;
+          background: #403737;
           top: -5px;
           left: 0;
         }
 
         .timeline-step.active::before {
-          background: white;
-        }
-
-        .items-title {
-          font-family: Anton, sans-serif;
-          font-size: 23px;
-          letter-spacing: 1px;
-          margin-bottom: 20px;
+          background: #861429;
+          box-shadow: 0 0 12px #861429;
         }
 
         .order-item {
@@ -333,24 +385,29 @@ export default function TrackOrderPage() {
           justify-content: space-between;
           gap: 15px;
           padding: 18px 0;
-          border-bottom: 1px solid #292929;
+          border-bottom: 1px solid #302326;
         }
 
         .item-name {
-          font-size: 14px;
-          font-weight: bold;
+          font-size: 13px;
+          font-weight: 700;
+          color: #F3ECE2;
           text-transform: uppercase;
         }
 
         .item-details {
-          font-size: 11px;
-          color: #888;
+          font-size: 10px;
+          color: #A49A94;
           margin-top: 8px;
+          letter-spacing: 1px;
         }
 
         .item-price {
-          font-size: 13px;
+          font-family: 'Cormorant Garamond', serif;
+          font-size: 20px;
+          font-weight: 600;
           white-space: nowrap;
+          color: #C6B7A2;
         }
 
         .total-row {
@@ -358,74 +415,68 @@ export default function TrackOrderPage() {
           justify-content: space-between;
           align-items: center;
           margin-top: 25px;
-          font-family: Anton, sans-serif;
-          font-size: 25px;
+          font-family: 'Cormorant Garamond', serif;
+          font-size: 32px;
+          font-weight: 600;
           letter-spacing: 1px;
+        }
+
+        .total-row span:first-child {
+          color: #C6B7A2;
+          font-family: 'DM Sans', sans-serif;
+          font-size: 10px;
+          letter-spacing: 3px;
         }
 
         .bottom-link {
           text-align: center;
-          padding: 65px 0 35px;
+          padding: 65px 0 25px;
         }
 
         .bottom-link a {
-          color: #888;
+          color: #C6B7A2;
           text-decoration: none;
-          font-size: 10px;
+          font-size: 9px;
           letter-spacing: 3px;
           transition: .3s;
         }
 
-        .bottom-link a:hover {
-          color: white;
-        }
+        .bottom-link a:hover { color: #F3ECE2; }
 
         @media(max-width: 600px) {
-          .tracking-page {
-            padding: 0 20px;
-          }
-
-          .topbar {
-            height: 70px;
-          }
-
-          .heading {
-            padding: 75px 0 45px;
-          }
-
-          .form-container {
-            padding: 23px;
-          }
-
-          .result {
-            padding: 22px;
-          }
-
+          .tracking-page { padding: 0 20px; }
+          .topbar { height: 70px; }
+          .heading { padding: 70px 0 45px; }
+          .form-container { padding: 23px; }
+          .result { padding: 22px; }
           .timeline {
             grid-template-columns: repeat(2, 1fr);
             row-gap: 25px;
           }
-
-          .total-row {
-            font-size: 21px;
-          }
+          .total-row { font-size: 25px; }
+          .main-title { letter-spacing: -1px; }
         }
 
         @media(prefers-reduced-motion: reduce) {
-          .tracking-page::before {
-            animation: none;
-          }
+          .tracking-page::before,
+          .result { animation: none; }
         }
       `}</style>
 
       <header className="topbar">
-        <Link href="/" className="brand">THE UNKNOWN</Link>
-        <Link href="/" className="back-link">← BACK TO STORE</Link>
+        <Link href="/" className="brand">
+          TUNOVA<span>.</span>
+        </Link>
+        <Link href="/" className="back-link">
+          ← BACK TO STORE
+        </Link>
       </header>
 
       <section className="heading">
-        <p className="eyebrow">YOUR SELECTION</p>
-        <h1 className="main-title">TRACK YOUR ORDER.</h1>
+        <p className="eyebrow">TUNOVA / YOUR SELECTION</p>
+        <h1 className="main-title">
+          TRACK YOUR <span>ORDER.</span>
+        </h1>
         <div className="title-line" />
         <p className="subtitle">
           EVERY ORDER HAS A STORY. FOLLOW YOURS.
@@ -444,7 +495,7 @@ export default function TrackOrderPage() {
             <input
               required
               value={orderId}
-              onChange={(e) => setOrderId(e.target.value)}
+              onChange={e => setOrderId(e.target.value)}
               placeholder="Enter your order ID"
             />
           </div>
@@ -455,8 +506,9 @@ export default function TrackOrderPage() {
               required
               type="tel"
               value={phone}
-              onChange={(e) => setPhone(e.target.value)}
+              onChange={e => setPhone(e.target.value)}
               placeholder="Enter your phone number"
+              autoComplete="tel"
             />
           </div>
 
@@ -483,6 +535,7 @@ export default function TrackOrderPage() {
                 PAYMENT: {order.payment_method}
               </p>
             </div>
+
             <div>
               <p className="result-label">ORDER DATE</p>
               <p className="order-reference">
@@ -508,7 +561,13 @@ export default function TrackOrderPage() {
             })}
           </div>
 
-          <div style={{ borderTop: '1px solid #333', marginTop: 40, paddingTop: 30 }}>
+          <div
+            style={{
+              borderTop: '1px solid #493037',
+              marginTop: 40,
+              paddingTop: 30,
+            }}
+          >
             <h3 className="items-title">YOUR ITEMS.</h3>
 
             {order.items?.map((item, index) => (
